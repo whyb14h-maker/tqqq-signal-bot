@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>盘前信号指令</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #111317;
+      color: #f3f4f6;
+      margin: 0;
+      padding: 18px;
+    }
+    .card {
+      max-width: 480px;
+      margin: 0 auto;
+      background: #1b1f26;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    .advice {
+      background: #243447;
+      border-left: 4px solid #38bdf8;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: 700;
+      margin: 14px 0;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #2b313c;
+      font-size: 14px;
+    }
+    .row:last-child { border-bottom: none; }
+    .muted { color: #9ca3af; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2 style="margin:0 0 6px 0;">TQQQ / SGOV 盘前指令</h2>
+    <div id="meta" class="muted">加载中...</div>
+    <div id="advice" class="advice">正在读取最新信号...</div>
+    <div id="details"></div>
+  </div>
+
+  <script>
+    fetch("./signal.json?t=" + Date.now())
+      .then(r => r.json())
+      .then(d => {
+        document.getElementById("meta").textContent =
+          `更新(HK): ${d.updated_hk} · 收盘: ${d.latest_close_date}`;
+        document.getElementById("advice").textContent = `👉 ${d.advice}`;
+
+        const rows = [
+          ["下一交易日(NY)", d.next_trade_day_ny],
+          ["信号日", d.signal_date],
+          ["理论状态", d.holding ? `持仓 (基准 $${d.base_px})` : "空仓 (100% SGOV)"],
+          ["SPY 收盘", `$${d.spy}`],
+          ["200SMA", `$${d.spy_sma200}`],
+          ["突破线 (+4%)", `$${d.spy_upper}`],
+          ["清仓线 (-4%)", `$${d.spy_lower}`],
+          ["TQQQ / SGOV", `$${d.tqqq} / $${d.safe}`],
+          ["当前触发", d.action]
+        ];
+        if (d.gain_pct !== null) {
+          rows.splice(3, 0, ["当前段浮盈", `${d.gain_pct >= 0 ? "+" : ""}${d.gain_pct}%`]);
+        }
+        if (d.act90 && d.lock_line !== null) {
+          rows.splice(4, 0, ["锁利防守线", `$${d.lock_line}`]);
+        }
+
+        document.getElementById("details").innerHTML = rows.map(
+          ([k, v]) => `<div class="row"><span>${k}</span><strong>${v}</strong></div>`
+        ).join("");
+      })
+      .catch(() => {
+        document.getElementById("advice").textContent = "暂未生成 signal.json，请先跑一次 Action";
+      });
+  </script>
+</body>
+</html>
