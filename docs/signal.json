@@ -1,0 +1,19 @@
+{
+  "updated_hk": "2026-12-01 22:08:03",
+  "next_trade_day_ny": "2026-12-01",
+  "latest_close_date": "2026-11-30",
+  "signal_date": "2026-11-27",
+  "spy": 732.92,
+  "spy_sma200": 731.27,
+  "spy_upper": 760.52,
+  "spy_lower": 702.01,
+  "tqqq": 50.37,
+  "safe": 100.71,
+  "holding": false,
+  "base_px": 0.0,
+  "gain_pct": null,
+  "act90": false,
+  "lock_line": null,
+  "action": "继续持有",
+  "advice": "继续满仓持有 SGOV（不动）"
+}
